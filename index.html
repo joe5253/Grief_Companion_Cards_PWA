@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Grief Companion Cards</title>
+<meta name="theme-color" content="#7C93B5">
+<link rel="manifest" href="data:application/manifest+json,{%22name%22:%22Grief%20Companion%20Cards%22,%22short_name%22:%22Grief%20Companion%22,%22display%22:%22standalone%22,%22background_color%22:%22%23F7F1E4%22,%22theme_color%22:%22%237C93B5%22}">
+<style>
+  :root{
+    --cream:#F7F1E4;
+    --cream-soft:#FCF8EF;
+    --blue:#7C93B5;
+    --blue-deep:#56718F;
+    --blue-mist:#A9BAD1;
+    --sand:#D8C9AC;
+    --sand-deep:#B09A72;
+    --white:#FFFFFF;
+    --ink:#333A45;
+    --ink-soft:#5F6875;
+    --dusk: linear-gradient(135deg, #7C93B5 0%, #A9B4B8 52%, #D8C9AC 100%);
+    --line: rgba(124,147,181,0.32);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{
+    margin:0; padding:0; height:100%;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    background: linear-gradient(168deg, #DDE5EE 0%, #F3EDDE 46%, #DCE3EC 100%);
+    color: var(--ink);
+    overflow:hidden;
+  }
+  #app{
+    height:100dvh;
+    width:100vw;
+    display:flex;
+    flex-direction:column;
+    position:relative;
+  }
+
+  /* ---------- Gate Screen ---------- */
+  #gate{
+    position:fixed; inset:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background: linear-gradient(168deg, #DDE5EE 0%, #F3EDDE 48%, #DCE3EC 100%);
+    padding:32px; z-index:100; text-align:center;
+  }
+  #gate .gate-emblem{
+    width:58px; height:58px; border-radius:50%;
+    border:1px solid rgba(176,154,114,0.6);
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:22px;
+  }
+  #gate .gate-emblem-inner{
+    width:30px; height:30px; border-radius:50%;
+    background: var(--dusk);
+    opacity:0.92;
+  }
+  #gate .gate-brand{
+    font-size:0.65rem; letter-spacing:2.5px; text-transform:uppercase; color: var(--blue-deep); opacity:0.9; margin-bottom:10px;
+  }
+  #gate h1{
+    font-size:1.55rem; font-weight:500; letter-spacing:0.5px; margin:0 0 6px;
+    color: var(--ink);
+  }
+  #gate .sub{
+    color: var(--ink-soft); font-size:0.88rem; margin-bottom:36px; letter-spacing:0.4px; opacity:0.85;
+  }
+  #gate input{
+    width:100%; max-width:280px;
+    padding:14px 16px;
+    border-radius:14px;
+    border:1px solid var(--line);
+    background: rgba(255,255,255,0.78);
+    color: var(--ink);
+    font-size:1.05rem;
+    text-align:center;
+    letter-spacing:2px;
+    outline:none;
+    margin-bottom:16px;
+    font-family: inherit;
+  }
+  #gate input::placeholder{ color: rgba(51,58,69,0.35); letter-spacing:1px; }
+  #gate button{
+    width:100%; max-width:280px;
+    padding:14px;
+    border-radius:14px;
+    border:none;
+    background: var(--dusk);
+    color: #FFFFFF;
+    font-size:1rem;
+    font-weight:600;
+    letter-spacing:0.5px;
+    cursor:pointer;
+    font-family: inherit;
+    box-shadow: 0 6px 18px rgba(86,113,143,0.35);
+  }
+  #gate button:active{ transform: scale(0.98); }
+  #gate-error{
+    color: var(--sand-deep); font-size:0.82rem; margin-top:14px; min-height:16px; opacity:0.9;
+  }
+
+  /* ---------- Header ---------- */
+  header{
+    flex-shrink:0;
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 12px 18px 10px;
+    background: linear-gradient(135deg, rgba(124,147,181,0.16) 0%, rgba(216,201,172,0.14) 100%);
+  }
+  header .title{
+    font-size:1.02rem; letter-spacing:0.4px; font-weight:500; color: var(--ink);
+  }
+  header .title .brand{
+    display:block; font-size:0.6rem; letter-spacing:2.5px; text-transform:uppercase; color: var(--sand-deep); opacity:0.95; margin-bottom:3px; font-weight:500;
+  }
+  header .title .sub{
+    display:block; font-size:0.62rem; letter-spacing:1.5px; text-transform:uppercase; color: var(--ink-soft); opacity:0.75; margin-top:1px; font-weight:400;
+  }
+  #counter{
+    font-size:0.78rem; color: var(--blue-deep); letter-spacing:1px; opacity:0.9;
+    min-width:50px; text-align:right;
+  }
+
+  /* ---------- Nav Tabs ---------- */
+  nav{
+    flex-shrink:0;
+    display:flex; gap:0;
+    padding: 0 14px 10px;
+  }
+  nav button{
+    flex:1;
+    padding:9px 4px;
+    background:transparent;
+    border:none;
+    border-bottom: 2px solid rgba(51,58,69,0.12);
+    color: rgba(51,58,69,0.5);
+    font-size:0.72rem;
+    letter-spacing:1.2px;
+    text-transform:uppercase;
+    font-family: inherit;
+    cursor:pointer;
+  }
+  nav button.active{
+    color: var(--ink);
+    border-bottom-color: var(--blue);
+  }
+
+  /* ---------- Main Views ---------- */
+  main{
+    flex:1;
+    min-height:0;
+    overflow:hidden;
+    position:relative;
+  }
+  .view{
+    position:absolute; inset:0;
+    display:none;
+    flex-direction:column;
+    padding: 6px 18px 18px;
+    overflow-y:auto;
+  }
+  .view.active{ display:flex; }
+
+  /* ---------- Draw View ---------- */
+  #draw-view{ align-items:center; justify-content:center; }
+  #card-stage{
+    flex:0 0 auto;
+    width:100%;
+    max-width:400px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    margin-top:4px;
+  }
+  #card{
+    width:100%;
+    max-width:320px;
+    aspect-ratio: 2.75/4.75;
+    max-height: calc(100dvh - 232px);
+    position:relative;
+    cursor:pointer;
+  }
+  .card-face{
+    position:absolute; inset:0;
+    border-radius:20px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:24px 20px;
+    text-align:center;
+    transition: opacity 0.35s ease;
+    box-shadow: 0 16px 40px rgba(86,113,143,0.30);
+    border: 1px solid rgba(255,255,255,0.55);
+  }
+  .card-back{
+    background: linear-gradient(158deg, #7C93B5 0%, #A9B4B8 48%, #D8C9AC 100%);
+    opacity:1;
+    z-index:2;
+  }
+  .card-back .emblem{
+    width:66px; height:66px;
+    border-radius:50%;
+    border: 1px solid rgba(255,255,255,0.75);
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:18px;
+    position:relative;
+  }
+  .card-back .emblem::before{
+    content:"";
+    position:absolute; inset:-9px;
+    border-radius:50%;
+    border:1px solid rgba(247,241,228,0.6);
+  }
+  .card-back .emblem-inner{
+    width:34px; height:34px;
+    border-radius:50%;
+    background: linear-gradient(135deg, var(--cream-soft) 0%, var(--white) 100%);
+    opacity:0.92;
+  }
+  .card-back .deck-name{
+    font-size:0.88rem; letter-spacing:2px; text-transform:uppercase; color: rgba(255,255,255,0.95);
+    line-height:1.7; max-width:210px;
+  }
+  .card-back .tap-hint{
+    position:absolute; bottom:22px; font-size:0.68rem; letter-spacing:1px; color: rgba(255,255,255,0.68);
+  }
+  .card-front{
+    background: linear-gradient(160deg, var(--white) 0%, var(--cream-soft) 50%, #E2E8F0 100%);
+    opacity:0;
+    z-index:1;
+    color: var(--ink);
+    justify-content:center;
+    padding:28px 22px;
+    overflow-y:auto;
+  }
+  .card-front-inner{
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding-bottom:28px;
+  }
+  .card-brand-footer{
+    position:absolute;
+    bottom:18px; left:0; right:0;
+    text-align:center;
+    font-size:0.6rem;
+    letter-spacing:2.5px;
+    text-transform:uppercase;
+    color: var(--sand-deep);
+    opacity:0.65;
+  }
+  #card.flipped .card-back{ opacity:0; z-index:1; }
+  #card.flipped .card-front{ opacity:1; z-index:2; }
+
+  .card-num{
+    position:absolute;
+    top:16px; left:18px;
+    font-size:0.65rem; letter-spacing:2px; color: var(--blue-deep); opacity:0.75; text-transform:uppercase;
+  }
+  .card-title{
+    font-size:1.3rem; font-weight:600; color: var(--blue-deep); margin-bottom:18px; line-height:1.35; letter-spacing:0.2px;
+  }
+  .card-oracle{
+    font-size:0.95rem; line-height:1.68; color: var(--ink); margin-bottom:20px;
+  }
+  .card-divider{
+    width:36px; height:2px; border-radius:2px;
+    background: linear-gradient(90deg, var(--blue) 0%, var(--sand-deep) 100%);
+    opacity:0.9; margin-bottom:16px;
+  }
+  .card-action-label{
+    font-size:0.62rem; letter-spacing:1.5px; text-transform:uppercase; color: var(--blue-deep); margin-bottom:6px; font-weight:600;
+  }
+  .card-action{
+    font-size:0.9rem; line-height:1.55; color: var(--ink-soft); font-weight:500;
+  }
+  .fav-btn{
+    position:absolute; top:14px; right:14px; z-index:3;
+    background:none; border:none; font-size:1.3rem; cursor:pointer;
+    color: rgba(124,147,181,0.55);
+    line-height:1;
+    padding:4px;
+  }
+  #card.flipped .fav-btn{ color: var(--blue); }
+
+  @keyframes shake{
+    0%{ transform: translateX(0) rotate(0); }
+    15%{ transform: translateX(-8px) rotate(-2deg); }
+    30%{ transform: translateX(7px) rotate(2deg); }
+    45%{ transform: translateX(-6px) rotate(-1.5deg); }
+    60%{ transform: translateX(5px) rotate(1.5deg); }
+    75%{ transform: translateX(-3px) rotate(-1deg); }
+    100%{ transform: translateX(0) rotate(0); }
+  }
+  #card.shaking{ animation: shake 0.5s ease; }
+  @media (prefers-reduced-motion: reduce){
+    #card.shaking{ animation:none; }
+    .card-face{ transition:none; }
+  }
+
+  #controls{
+    flex-shrink:0;
+    display:flex; gap:12px;
+    width:100%; max-width:320px;
+    margin-top:8px;
+  }
+  #controls button{
+    flex:1;
+    padding:13px 8px;
+    border-radius:14px;
+    border:1px solid var(--line);
+    background: linear-gradient(135deg, rgba(255,255,255,0.92) 0%, rgba(243,237,222,0.7) 100%);
+    color: var(--ink);
+    font-size:0.85rem;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    font-family: inherit;
+    cursor:pointer;
+  }
+  #controls button.primary{
+    background: var(--dusk);
+    color: #FFFFFF;
+    font-weight:600;
+    border:none;
+    box-shadow: 0 6px 16px rgba(86,113,143,0.35);
+  }
+  #controls button:active{ transform: scale(0.97); }
+
+  /* ---------- Browse / Saved Grid ---------- */
+  .grid-list{
+    display:flex; flex-direction:column; gap:10px; padding-top:8px;
+  }
+  .grid-item{
+    background: linear-gradient(135deg, rgba(255,255,255,0.94) 0%, rgba(220,227,236,0.55) 100%);
+    border: 1px solid var(--line);
+    border-radius:14px;
+    padding:14px 16px;
+    display:flex; align-items:center; justify-content:space-between;
+    cursor:pointer;
+  }
+  .grid-item-text{
+    display:flex; flex-direction:column; gap:2px;
+  }
+  .grid-item-num{
+    font-size:0.62rem; letter-spacing:1.5px; color: var(--sand-deep); opacity:0.95; text-transform:uppercase;
+  }
+  .grid-item-title{
+    font-size:0.92rem; color: var(--ink);
+  }
+  .grid-item-star{
+    font-size:1.1rem; color: var(--blue); flex-shrink:0; margin-left:10px;
+  }
+  .empty-state{
+    text-align:center; color: rgba(51,58,69,0.45); font-size:0.88rem; margin-top:60px; line-height:1.6; padding:0 20px;
+  }
+
+  /* ---------- Toast ---------- */
+  #toast{
+    position:fixed; top:16px; left:50%; transform:translateX(-50%) translateY(-20px);
+    background: rgba(51,58,69,0.92);
+    color: var(--cream-soft);
+    padding:11px 22px;
+    border-radius:30px;
+    font-size:0.82rem;
+    letter-spacing:0.5px;
+    z-index:200;
+    opacity:0;
+    transition: all 0.3s ease;
+    pointer-events:none;
+    border: 1px solid rgba(176,154,114,0.5);
+    white-space:nowrap;
+  }
+  #toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  ::-webkit-scrollbar{ width:0; height:0; }
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="gate-emblem"><div class="gate-emblem-inner"></div></div>
+  <div class="gate-brand">PsychicSoulStar</div>
+  <h1>Grief Companion Cards</h1>
+  <div class="sub">Gentle support for a grieving mind</div>
+  <input type="text" id="access-input" placeholder="ACCESS CODE" autocomplete="off" autocapitalize="characters">
+  <button id="unlock-btn">Enter</button>
+  <div id="gate-error"></div>
+</div>
+
+<div id="app" style="display:none;">
+  <header>
+    <div class="title"><span class="brand">PsychicSoulStar</span>Grief Companion Cards
+      <span class="sub">52-Card Deck</span>
+    </div>
+    <div id="counter">&mdash; / 52</div>
+  </header>
+
+  <nav>
+    <button class="tab-btn active" data-view="draw">Draw</button>
+    <button class="tab-btn" data-view="browse">Browse</button>
+    <button class="tab-btn" data-view="saved">Saved</button>
+  </nav>
+
+  <main>
+    <div class="view active" id="draw-view">
+      <div id="card-stage">
+        <div id="card">
+          <div class="card-face card-back">
+            <div class="emblem"><div class="emblem-inner"></div></div>
+            <div class="deck-name">Grief Companion Cards</div>
+            <div class="tap-hint">tap to reveal</div>
+          </div>
+          <div class="card-face card-front">
+            <button class="fav-btn" id="fav-btn">&#9825;</button>
+            <div class="card-front-inner">
+              <div class="card-num" id="card-num"></div>
+              <div class="card-title" id="card-title"></div>
+              <div class="card-oracle" id="card-oracle"></div>
+              <div class="card-divider"></div>
+              <div class="card-action-label">Try This</div>
+              <div class="card-action" id="card-action"></div>
+              <div class="card-brand-footer">PsychicSoulStar</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="controls">
+        <button id="shuffle-btn">Shuffle</button>
+        <button id="draw-btn" class="primary">Draw</button>
+      </div>
+    </div>
+
+    <div class="view" id="browse-view">
+      <div class="grid-list" id="browse-list"></div>
+    </div>
+
+    <div class="view" id="saved-view">
+      <div class="grid-list" id="saved-list"></div>
+    </div>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const ACCESS_HASH = "814b477aa25000a063d0fedc3d6722e1719e94b001c8b6a2a0d16832633b0466";
+
+const CARDS = [{"id": 1, "title": "The Bare Minimum", "oracle": "Grief drains your executive function. It is okay if your only achievement today is basic survival.", "action": "Say out loud: \"I am doing the best I can with a brain that is grieving.\""}, {"id": 2, "title": "Heavy Limbs", "oracle": "When sadness makes your body feel like lead, do not try to move the whole mountain. Break the freeze first.", "action": "Wiggle your toes or stretch your fingers for 10 seconds to signal your brain that you can move."}, {"id": 3, "title": "Foggy Brain", "oracle": "Your working memory is full of heavy emotions right now. Stop trying to hold everything in your head.", "action": "Grab a pen and write down the single most urgent thing you need to remember. Ignore the rest for now."}, {"id": 4, "title": "The Dehydration Trap", "oracle": "Emotional pain often makes us forget our physical needs, which only makes the brain fog worse.", "action": "Go drink half a glass of water right now."}, {"id": 5, "title": "Sensory Overload", "oracle": "Grief makes your nervous system highly sensitive. Extra noise takes up energy you don't have.", "action": "Turn off one source of background noise (TV, music, or a fan) for 60 seconds."}, {"id": 6, "title": "Emotional Numbness", "oracle": "Feeling empty or numb is a normal psychological shield. You don't have to force yourself to feel deep sadness today.", "action": "Wash your hands with cold water and focus entirely on the physical temperature for 15 seconds."}, {"id": 7, "title": "Dropping the Ball", "oracle": "You cannot maintain your normal standard of living right now. Something has to give, and that is okay.", "action": "Pick one non-essential task planned for today and officially cancel it in your mind."}, {"id": 8, "title": "Time Blindness", "oracle": "Days blur together when you are hurting. Bring your brain back to the present reality.", "action": "Look out a window. State the current time of day and the weather out loud."}, {"id": 9, "title": "The Messy Room", "oracle": "Clutter adds to mental paralysis, but cleaning feels impossible. Lower the bar to the absolute floor.", "action": "Pick up exactly one piece of visible trash and throw it away. Stop there."}, {"id": 10, "title": "Decision Fatigue", "oracle": "Making choices requires brain power you currently lack. Remove the need to decide.", "action": "Pick the easiest, zero-effort option for your next meal. No cooking, no guilt."}, {"id": 11, "title": "Physical Tension", "oracle": "Your body is physically bracing against the pain of your loss. Notice where you are holding that weight.", "action": "Drop your shoulders, unclench your jaw, and let your tongue fall from the roof of your mouth."}, {"id": 12, "title": "Racing Thoughts", "oracle": "You do not have to follow every sad or anxious thought down the rabbit hole. Let them pass like cars on a street.", "action": "Notice a painful thought and say, \"I am having the thought that...\" to create distance from it."}, {"id": 13, "title": "Text Message Guilt", "oracle": "Unread messages can feel like a heavy weight. You do not owe anyone immediate access to your limited energy.", "action": "Put your phone on \"Do Not Disturb\" mode for the next 30 minutes."}, {"id": 14, "title": "The Wall of Grief", "oracle": "When the sadness feels too huge to survive, shrink your timeline. Focus only on what is right in front of you.", "action": "Set a timer for 5 minutes. Tell yourself you only need to handle these next 5 minutes."}, {"id": 15, "title": "Unwashed Laundry", "oracle": "Perfectionism has no place in grief. If a task isn't done perfectly, but it works, it is a success.", "action": "Pull out one clean shirt from the laundry basket to wear. Ignore the folding."}, {"id": 16, "title": "Shortness of Breath", "oracle": "Anxiety and grief cause shallow breathing, which triggers more panic in your brain. Reset the system.", "action": "Take one deep breath in through your nose, then sigh it out loudly through your mouth."}, {"id": 17, "title": "The Need to Cry", "oracle": "Fighting tears takes more executive function than letting them fall. Your body is trying to process stress hormones.", "action": "Let your eyes rest. If tears come, let them fall for one minute without wiping them away immediately."}, {"id": 18, "title": "Social Exhaustion", "oracle": "People may want to help, but interacting is draining. It is healthy to protect your peace.", "action": "Draft a quick text script in your notes: \"Thank you for checking in. I need some quiet time today.\""}, {"id": 19, "title": "The Guilt of Smiling", "oracle": "Experiencing a moment of joy or humor does not mean you have forgotten your loss. Grief and joy can share the same space.", "action": "Think of one small thing that made you smile recently, and tell yourself, \"I am allowed to feel this.\""}, {"id": 20, "title": "Task Paralysis", "oracle": "The step you are trying to take is too big for a grieving brain. Cut it in half, then cut it in half again.", "action": "Identify one task you are avoiding. Do only the first 30 seconds of it (e.g., open a document, get the sponge)."}, {"id": 21, "title": "Sleep Disruption", "oracle": "Grief ruins sleep. If you cannot sleep, do not panic about being awake. Focus on resting your physical body.", "action": "Lie flat, close your eyes, and listen to the sound of your own breathing for 10 cycles."}, {"id": 22, "title": "Sudden Triggers", "oracle": "A smell, a song, or a date can pull you back into acute grief. Bring your nervous system back to the current room.", "action": "Find 3 things in the room that are the color blue and name them out loud."}, {"id": 23, "title": "The Empty Chair", "oracle": "Pretending the pain isn't there takes massive mental effort. Acknowledging reality frees up brain space.", "action": "Say out loud: \"This is really hard right now, and it makes sense that I am struggling.\""}, {"id": 24, "title": "Hygiene Hurdles", "oracle": "A full shower might feel like climbing Everest. Good enough is good enough today.", "action": "Wash your face with a wet wipe or splash water on your face."}, {"id": 25, "title": "Lack of Appetite", "oracle": "Your brain needs fuel to process trauma, even if food seems unappealing.", "action": "Eat three bites of any food that requires zero preparation (e.g., a cracker, a piece of fruit)."}, {"id": 26, "title": "The \"Shoulds\"", "oracle": "\"I should be over this\" or \"I should be working\" are toxic thoughts. Grief has no fixed timeline.", "action": "Replace one \"I should...\" thought with \"Right now, I am...\" (e.g., \"Right now, I am resting.\")."}, {"id": 27, "title": "Morning Dread", "oracle": "Waking up and remembering the loss is a daily shock to the system. Ease into the morning.", "action": "Sit on the edge of your bed and press both feet firmly into the floor for 30 seconds before standing."}, {"id": 28, "title": "The Urge to Isolate", "oracle": "While boundaries are good, total isolation feeds depression. A tiny connection can act as a lifeline.", "action": "Send a single heart emoji or a short \"Thinking of you\" text to one safe person."}, {"id": 29, "title": "Future Panic", "oracle": "Grief makes the future look terrifying. Your brain cannot solve next year's problems today.", "action": "Look at your hands. Say, \"I am right here, right now, and I am safe in this exact moment.\""}, {"id": 30, "title": "Brain Glitches", "oracle": "Losing your keys, forgetting words, or missing appointments are symptoms of a grieving brain, not personal failures.", "action": "Put your hand on your chest and say, \"My brain is healing. I will be patient with it.\""}, {"id": 31, "title": "Anger and Irritability", "oracle": "Anger is just grief with nowhere to go. It is a natural response to feeling powerless.", "action": "Grab a piece of scrap paper, tear it into tiny pieces, and throw it in the trash."}, {"id": 32, "title": "The \"What Ifs\"", "oracle": "Ruminating on what you could have done differently is your brain's false attempt to regain control.", "action": "Say gently to yourself: \"I made the best choices I could with the information I had at the time.\""}, {"id": 33, "title": "Physical Heaviness", "oracle": "Sadness makes us curl inward to protect our heart. Changing your physical shape can slightly shift your mental state.", "action": "Sit up straight, roll your shoulders back, and look up at the ceiling for 15 seconds."}, {"id": 34, "title": "Endless Emails", "oracle": "The demands of the world do not pause for grief, but you can control the flow of information.", "action": "Close your email tab or app. Decide on one specific hour later today to look at it, and ignore it until then."}, {"id": 35, "title": "Loss of Routine", "oracle": "ADHD brains need structure, but grief shatters routines. Rebuild with just one tiny block.", "action": "Choose one simple action (like making tea) and commit to doing it at the exact same time tomorrow."}, {"id": 36, "title": "Avoidance Behavior", "oracle": "You are avoiding that task because your executive function is depleted. Do not do the task—just set up the tools.", "action": "Open the app, get out the notebook, or place the shoes by the door. Do not proceed further."}, {"id": 37, "title": "The Comparison Trap", "oracle": "Someone else's loss does not make yours less painful. Pain is not a competition; it is an experience.", "action": "Remind yourself: \"My grief is valid, no matter how it looks to the outside world.\""}, {"id": 38, "title": "The Urge to Fix It", "oracle": "You cannot organize, plan, or work your way out of grief. Some things must simply be felt.", "action": "Sit completely still for one minute without looking at a screen or trying to solve a problem."}, {"id": 39, "title": "Unpredictable Waves", "oracle": "Grief comes in sudden waves. If you fight the wave, you will drown. If you relax, you will float until it passes.", "action": "When a wave hits, mentally rate its intensity from 1 to 10. Just observe the number."}, {"id": 40, "title": "Feeling Misunderstood", "oracle": "People who have not experienced this will say the wrong things. You do not need their perfect understanding to heal.", "action": "Cross your arms tightly in a self-hug and squeeze for 5 seconds."}, {"id": 41, "title": "Getting Out of Bed", "oracle": "The transition from lying down to standing up requires massive executive effort when depressed.", "action": "Roll onto your side, drop one foot off the edge of the bed. Just let it hang there for a moment."}, {"id": 42, "title": "Forgetting to Breathe", "oracle": "Stress causes you to hold your breath unconsciously, keeping your brain in survival mode.", "action": "Inhale for 4 seconds, hold for 4 seconds, exhale for 4 seconds."}, {"id": 43, "title": "Piles of Mail/Paper", "oracle": "Visual clutter increases anxiety, but sorting it takes too much focus. Contain the chaos.", "action": "Sweep all loose papers or mail into one single box or basket. Deal with it next week."}, {"id": 44, "title": "Apathy", "oracle": "If you don't care about anything today, do not force passion. Neutrality is a safe resting place for a tired brain.", "action": "State one true, neutral fact about your surroundings (e.g., \"The wall is white\")."}, {"id": 45, "title": "Nighttime Anxiety", "oracle": "When the distraction of the day is gone, grief gets louder. Give your brain a physical distraction.", "action": "Hold a cold ice cube in your hand or splash cold water on your wrists."}, {"id": 46, "title": "Feeling Broken", "oracle": "You are not permanently damaged. Your brain is simply rerouting around a massive emotional crater.", "action": "Place your hand over your heartbeat. Feel the steady, unbroken rhythm."}, {"id": 47, "title": "Saying \"No\"", "oracle": "You do not have the capacity to please people right now. Protecting your energy is your only job.", "action": "Identify one invitation or request you are dreading, and silently practice saying \"No, I can't\" in your head."}, {"id": 48, "title": "Intrusive Memories", "oracle": "Painful memories can flash like a movie you can't pause. Counteract the distress with physical comfort.", "action": "Wrap a soft blanket around your shoulders or touch a soothing texture (like a pet or a sweater)."}, {"id": 49, "title": "The Urge to Flee", "oracle": "The fight-or-flight system wants you to run away from the emotional pain, but there is nowhere to run.", "action": "Stand up and press your heels firmly into the floor. Notice the solid ground holding your weight."}, {"id": 50, "title": "Financial or Admin Tasks", "oracle": "Death and loss often come with cruel amounts of paperwork. It is too much for an ADHD brain to handle alone.", "action": "Text a trusted friend and ask: \"Can you come over this week just to sit with me while I make a phone call?\""}, {"id": 51, "title": "Guilt of Moving On", "oracle": "Having a good day does not mean you love them less. Healing is not a betrayal of the past.", "action": "Say out loud: \"I honor my loss, but I am also allowed to live my life.\""}, {"id": 52, "title": "End of the Day", "oracle": "No matter how badly today went—whether you cried, yelled, or did nothing at all—it is over now.", "action": "Close your eyes and say, \"Today is done. Tomorrow is a blank page.\""}];
+
+let currentCard = null;
+let isFlipped = false;
+let appInited = false;
+let favorites = JSON.parse(localStorage.getItem('gcc_favorites') || '[]');
+
+// ---------- SHA-256 ----------
+async function sha256(str){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+// ---------- Gate ----------
+document.getElementById('unlock-btn').addEventListener('click', tryUnlock);
+document.getElementById('access-input').addEventListener('keydown', e => {
+  if(e.key === 'Enter') tryUnlock();
+});
+
+async function tryUnlock(){
+  const val = document.getElementById('access-input').value.trim().toUpperCase();
+  const errEl = document.getElementById('gate-error');
+  if(!val){ errEl.textContent = 'Please enter your access code.'; return; }
+  const hash = await sha256(val);
+  if(hash === ACCESS_HASH){
+    document.getElementById('gate').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    sessionStorage.setItem('gcc_unlocked', '1');
+    initApp();
+  } else {
+    errEl.textContent = 'That code did not match. Please try again.';
+  }
+}
+
+if(sessionStorage.getItem('gcc_unlocked') === '1'){
+  document.getElementById('gate').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  initApp();
+}
+
+// ---------- Toast ----------
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+// ---------- Nav ----------
+function initNav(){
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.view + '-view').classList.add('active');
+      if(btn.dataset.view === 'browse') renderBrowse();
+      if(btn.dataset.view === 'saved') renderSaved();
+    });
+  });
+}
+
+// ---------- Draw / Card ----------
+function pickNewCard(){
+  let idx;
+  do {
+    idx = Math.floor(Math.random() * CARDS.length);
+  } while (currentCard && CARDS[idx].id === currentCard.id);
+  currentCard = CARDS[idx];
+}
+
+function setCardContent(){
+  document.getElementById('card-num').textContent = 'Card ' + String(currentCard.id).padStart(2,'0') + ' / 52';
+  document.getElementById('card-title').textContent = currentCard.title;
+  document.getElementById('card-oracle').textContent = currentCard.oracle;
+  document.getElementById('card-action').textContent = currentCard.action;
+  updateFavIcon();
+}
+
+function drawCard(){
+  const cardEl = document.getElementById('card');
+  isFlipped = false;
+  cardEl.classList.remove('flipped');
+
+  pickNewCard();
+  setTimeout(setCardContent, 400);
+
+  document.getElementById('counter').textContent = '\u2014 / 52';
+}
+
+function flipCard(){
+  if(!currentCard) return;
+  isFlipped = !isFlipped;
+  document.getElementById('card').classList.toggle('flipped', isFlipped);
+  document.getElementById('counter').textContent = isFlipped
+    ? String(currentCard.id).padStart(2,'0') + ' / 52'
+    : '\u2014 / 52';
+}
+
+function shuffleDeck(){
+  const cardEl = document.getElementById('card');
+  isFlipped = false;
+  cardEl.classList.remove('flipped');
+  document.getElementById('counter').textContent = '\u2014 / 52';
+
+  cardEl.classList.add('shaking');
+  setTimeout(() => cardEl.classList.remove('shaking'), 500);
+
+  pickNewCard();
+  setTimeout(setCardContent, 560);
+
+  showToast('Deck shuffled');
+}
+
+function updateFavIcon(){
+  const btn = document.getElementById('fav-btn');
+  if(!currentCard) return;
+  btn.innerHTML = favorites.includes(currentCard.id) ? '&#9829;' : '&#9825;';
+}
+
+function toggleFavorite(){
+  if(!currentCard) return;
+  const idx = favorites.indexOf(currentCard.id);
+  if(idx > -1){
+    favorites.splice(idx, 1);
+    showToast('Removed from Saved');
+  } else {
+    favorites.push(currentCard.id);
+    showToast('Saved');
+  }
+  localStorage.setItem('gcc_favorites', JSON.stringify(favorites));
+  updateFavIcon();
+}
+
+// ---------- Browse ----------
+function renderBrowse(){
+  const list = document.getElementById('browse-list');
+  list.innerHTML = '';
+  CARDS.forEach(c => {
+    const item = document.createElement('div');
+    item.className = 'grid-item';
+    item.innerHTML = `
+      <div class="grid-item-text">
+        <div class="grid-item-num">Card ${String(c.id).padStart(2,'0')}</div>
+        <div class="grid-item-title">${c.title}</div>
+      </div>
+      <div class="grid-item-star">${favorites.includes(c.id) ? '&#9829;' : ''}</div>
+    `;
+    item.addEventListener('click', () => openCardFromList(c));
+    list.appendChild(item);
+  });
+}
+
+// ---------- Saved ----------
+function renderSaved(){
+  const list = document.getElementById('saved-list');
+  list.innerHTML = '';
+  const savedCards = CARDS.filter(c => favorites.includes(c.id));
+  if(savedCards.length === 0){
+    list.innerHTML = '<div class="empty-state">No saved cards yet.<br>Tap the heart on a card to keep it here.</div>';
+    return;
+  }
+  savedCards.forEach(c => {
+    const item = document.createElement('div');
+    item.className = 'grid-item';
+    item.innerHTML = `
+      <div class="grid-item-text">
+        <div class="grid-item-num">Card ${String(c.id).padStart(2,'0')}</div>
+        <div class="grid-item-title">${c.title}</div>
+      </div>
+      <div class="grid-item-star">&#9829;</div>
+    `;
+    item.addEventListener('click', () => openCardFromList(c));
+    list.appendChild(item);
+  });
+}
+
+function openCardFromList(c){
+  currentCard = c;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelector('.tab-btn[data-view="draw"]').classList.add('active');
+  document.getElementById('draw-view').classList.add('active');
+
+  setCardContent();
+
+  isFlipped = true;
+  document.getElementById('card').classList.add('flipped');
+  document.getElementById('counter').textContent = String(c.id).padStart(2,'0') + ' / 52';
+}
+
+// ---------- Init ----------
+function initApp(){
+  if(appInited) return;
+  appInited = true;
+  initNav();
+  document.getElementById('card').addEventListener('click', e => {
+    if(e.target.closest('.fav-btn')) return;
+    flipCard();
+  });
+  document.getElementById('draw-btn').addEventListener('click', drawCard);
+  document.getElementById('shuffle-btn').addEventListener('click', shuffleDeck);
+  document.getElementById('fav-btn').addEventListener('click', toggleFavorite);
+  drawCard();
+}
+</script>
+</body>
+</html>
